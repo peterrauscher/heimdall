@@ -1,4 +1,4 @@
-# Set OPENCODE_API_KEY in Actions secrets. Changes here take effect on master.
+# Set HEIMDALL_OPENCODE_API_KEY in Actions secrets; all Heimdall user-defined secrets use the HEIMDALL_ prefix. Changes here take effect on master.
 model: opencode-go/deepseek-v4.1-flash:low
 max_findings: 4 # 1–10 per PR revision
 
@@ -23,8 +23,8 @@ path_instructions:
     Heimdall commit status and pinned tool versions.
   'docs/**': >-
     Keep setup instructions consistent with the workflow: pinned trusted commit
-    SHA, no private uses: from public consumers, and HEIMDALL_READ_TOKEN limited
-    to the download step for private access only.
+    SHA, token-free raw download, and HEIMDALL_OPENCODE_API_KEY with the
+    HEIMDALL_ prefix for all Heimdall user-defined secrets.
   'landing/**': >-
     Keep the landing page usable without JavaScript, preserve the documented
     configuration and check desktop and mobile layouts.

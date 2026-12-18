@@ -60,10 +60,10 @@ jobs:
       - name: Review with Heimdall
         if: steps.patches.outputs.review == 'true'
         env:
-          OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
+          OPENCODE_API_KEY: ${{ secrets.HEIMDALL_OPENCODE_API_KEY }}
           FILE_COUNT: ${{ github.event.pull_request.changed_files }}
         run: |
-          : "${OPENCODE_API_KEY:?Set the OPENCODE_API_KEY Actions secret for Heimdall}"
+          : "${OPENCODE_API_KEY:?Set the HEIMDALL_OPENCODE_API_KEY Actions secret for Heimdall}"
           bun src/heimdall.ts < "$RUNNER_TEMP/patches.json" > "$RUNNER_TEMP/review.json"
       - name: Submit a comment review on the unchanged head
         if: steps.patches.outputs.review == 'true'
