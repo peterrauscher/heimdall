@@ -1,0 +1,10 @@
+# .heimdall.yaml — repository root
+ignore:
+  - '**/dist/**'
+  - '**/package-lock.json'
+path_instructions:
+  'src/api/**': >-
+    Check authentication and tenant
+    boundaries on every changed endpoint.
+max_findings: 4
+model: opencode-go/deepseek-v4.1-flash:low
