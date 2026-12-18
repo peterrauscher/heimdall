@@ -1,0 +1,283 @@
+---
+// Heimdall — the inline code-review window in the hero.
+// Pure CSS state machine (radio + :checked): the Diff/Fix switch works with
+// JavaScript disabled; no scripts ship with this component.
+// Both panes share one grid cell, so switching never changes the height.
+import mark from '../../../../assets/mark.svg?url';
+---
+
+<figure id="review" class="window" data-visual aria-label="Heimdall inline code review example">
+  <header class="bar">
+    <span class="glyph" aria-hidden="true">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none">
+        <path
+          d="M4 1.5h5.2L12.5 4.8v9.7a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V2.5a1 1 0 0 1 1-1Z"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linejoin="round"></path>
+        <path d="M9 1.5V5h3.5" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"></path>
+      </svg>
+    </span>
+    <span class="path">db/audit.sql</span>
+    <div class="switch" role="radiogroup" aria-label="Review state">
+      <input class="switch-input" type="radio" name="review-state" id="review-state-diff" checked />
+      <label class="switch-label" for="review-state-diff">Diff</label>
+      <input class="switch-input" type="radio" name="review-state" id="review-state-fix" />
+      <label class="switch-label" for="review-state-fix">Fix</label>
+    </div>
+  </header>
+
+  <div class="panes">
+    <div class="pane pane-diff">
+      <div class="code" role="group" aria-label="Flagged change: the org filter is replaced by a user-only filter">
+        <div class="row">
+          <span class="num">1</span><span class="num">1</span>
+          <code class="line">  <span class="kw">SELECT</span> id, action, at</code>
+        </div>
+        <div class="row">
+          <span class="num">2</span><span class="num">2</span>
+          <code class="line">  <span class="kw">FROM</span> audit_events</code>
+        </div>
+        <div class="row row-del">
+          <span class="num">3</span><span class="num"></span>
+          <code class="line">− <span class="kw">WHERE</span> org_id = :org_id</code>
+        </div>
+        <div class="row row-add">
+          <span class="num"></span><span class="num">3</span>
+          <code class="line">+ <span class="kw">WHERE</span> user_id = :user_id</code>
+        </div>
+        <div class="row">
+          <span class="num">4</span><span class="num">4</span>
+          <code class="line">  <span class="kw">ORDER BY</span> at <span class="kw">DESC</span></code>
+        </div>
+      </div>
+      <div class="note">
+        <img class="avatar" src={mark} alt="" width="22" height="22" loading="lazy" />
+        <div class="note-body">
+          <p class="meta"><span class="name">Heimdall</span><span class="tag">reviewer</span></p>
+          <p class="comment">
+            Keep the <code>org_id</code> filter. Without it, a user in two organizations can see
+            both audit logs.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="pane pane-fix">
+      <div class="code" role="group" aria-label="Suggested fix: query scoped by organization, then by user">
+        <div class="row">
+          <span class="num">1</span>
+          <code class="line"><span class="kw">SELECT</span> id, action, at</code>
+        </div>
+        <div class="row">
+          <span class="num">2</span>
+          <code class="line"><span class="kw">FROM</span> audit_events</code>
+        </div>
+        <div class="row">
+          <span class="num">3</span>
+          <code class="line"><span class="kw">WHERE</span> org_id = :org_id</code>
+        </div>
+        <div class="row">
+          <span class="num">4</span>
+          <code class="line">  <span class="kw">AND</span> user_id = :user_id</code>
+        </div>
+        <div class="row">
+          <span class="num">5</span>
+          <code class="line"><span class="kw">ORDER BY</span> at <span class="kw">DESC</span></code>
+        </div>
+      </div>
+      <div class="note">
+        <img class="avatar" src={mark} alt="" width="22" height="22" loading="lazy" />
+        <div class="note-body">
+          <p class="meta"><span class="name">Heimdall</span><span class="tag">suggested fix</span></p>
+          <p class="comment">Restores the <code>org_id</code> scope and keeps the user filter.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</figure>
+
+<style>
+  /* Hero centers everything; the window resets alignment and color explicitly. */
+  .window {
+    width: min(100%, 640px);
+    margin: 0;
+    overflow: hidden;
+    text-align: left;
+    color: var(--text);
+    border: 1px solid rgba(195, 195, 204, 0.22);
+    border-radius: 14px;
+    background: var(--raised);
+    box-shadow:
+      inset 0 1px 0 rgba(237, 237, 243, 0.06),
+      0 24px 56px -24px rgba(11, 11, 18, 0.55);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px clamp(12px, 2vw, 24px);
+    border-bottom: 1px solid rgba(195, 195, 204, 0.12);
+  }
+  .glyph {
+    display: inline-flex;
+    flex: none;
+    color: var(--slate);
+  }
+  .path {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--mono);
+    font-size: clamp(11.5px, 1.2vw, 13px);
+    color: var(--fog);
+  }
+
+  .switch {
+    flex: none;
+    margin-left: auto;
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid rgba(195, 195, 204, 0.16);
+    border-radius: 999px;
+    background: var(--night);
+  }
+  .switch-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .switch-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1;
+    padding: 8px 13px;
+    border-radius: 999px;
+    color: #9898a9;
+    cursor: pointer;
+    user-select: none;
+  }
+  .switch-input:checked + .switch-label {
+    color: var(--text);
+    background: rgba(156, 180, 232, 0.2);
+  }
+  .switch-input:focus-visible + .switch-label {
+    outline: 2px solid var(--periwinkle);
+    outline-offset: 1px;
+  }
+
+  /* Overlapping grid cell: inactive pane is visually and a11y hidden in place. */
+  .panes {
+    display: grid;
+  }
+  .pane {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .pane-fix,
+  .window:has(#review-state-fix:checked) .pane-diff {
+    visibility: hidden;
+  }
+  .window:has(#review-state-fix:checked) .pane-fix {
+    visibility: visible;
+  }
+
+  .code {
+    padding: 12px clamp(8px, 1.75vw, 24px);
+    border-bottom: 1px solid rgba(195, 195, 204, 0.12);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .code::-webkit-scrollbar {
+    display: none;
+  }
+  .row {
+    display: flex;
+    align-items: baseline;
+  }
+  .num {
+    flex: none;
+    width: 2ch;
+    margin-right: 1ch;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 22px;
+    color: #9898a9;
+  }
+  .line {
+    font-family: var(--mono);
+    font-size: clamp(12px, 1.25vw, 14px);
+    line-height: clamp(22px, 2.8svh, 26px);
+    color: var(--fog);
+    white-space: pre;
+  }
+  .kw {
+    color: #a8bdf0;
+  } /* light enough for 7:1 on every row background */
+  .row-del {
+    background: rgba(226, 96, 96, 0.12);
+  }
+  .row-del .line {
+    color: #eab3b3;
+  }
+  .row-add {
+    background: rgba(88, 180, 118, 0.11);
+  }
+  .row-add .line {
+    color: #b5dcc2;
+  }
+
+  .note {
+    display: flex;
+    gap: 10px;
+    padding: clamp(12px, 1.75vw, 22px);
+  }
+  .avatar {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+  }
+  .note-body {
+    min-width: 0;
+  }
+  .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .name {
+    font-size: clamp(12.5px, 1.2vw, 14px);
+    font-weight: 600;
+  }
+  .tag {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    line-height: 1;
+    padding: 3px 8px;
+    border: 1px solid rgba(195, 195, 204, 0.25);
+    border-radius: 999px;
+    color: #9898a9;
+  }
+  .comment {
+    margin-top: 4px;
+    font-size: clamp(12.5px, 1.2vw, 14px);
+    line-height: 1.55;
+    color: var(--fog);
+    text-wrap: pretty;
+  }
+  .comment code {
+    font-family: var(--mono);
+    font-size: 0.95em;
+    color: var(--text);
+    background: rgba(156, 180, 232, 0.12);
+    padding: 1px 4px;
+    border-radius: 4px;
+  }
+</style>

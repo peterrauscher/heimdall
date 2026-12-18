@@ -1,0 +1,14 @@
+{
+  "name": "heimdall",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "landing"
+  ],
+  "scripts": {
+    "dev": "cd landing && bun run dev",
+    "check": "cd landing && bun run check",
+    "build": "cd landing && bun run build",
+    "test": "bun test src"
+  }
+}

@@ -1,0 +1,264 @@
+---
+// Heimdall — in-development features: adaptive context and learned team preferences.
+// Pure HTML and scoped CSS, no scripts. Placed between the hero and Configuration.
+import mark from '../../../../assets/mark.svg?url';
+---
+
+<section class="features">
+  <div class="wrap">
+    <article id="context" class="row row--context" aria-labelledby="context-title">
+      <div class="copy">
+        <h2 id="context-title">Adaptive context</h2>
+        <p class="status">In development</p>
+        <p class="body">
+          Heimdall builds a knowledge graph from your code, documentation and every agent rule
+          format your team uses. As the repository changes, the graph updates with it.
+        </p>
+      </div>
+      <figure class="panel" aria-label="Knowledge graph connecting db/audit.sql to API, docs and rules">
+        <div class="hub">
+          <span class="path">db/audit.sql</span>
+          <span class="meta">changed in this PR</span>
+        </div>
+        <ul class="branches">
+          <li>
+            <p class="branch-head"><span class="kind">API</span><span class="path">src/api/audit.ts</span></p>
+            <p class="note">Reads the organization from the session before querying.</p>
+          </li>
+          <li>
+            <p class="branch-head"><span class="kind">Docs</span><span class="path">docs/tenancy.md</span></p>
+            <p class="note">Audit rows are isolated per organization.</p>
+          </li>
+          <li>
+            <p class="branch-head"><span class="kind">Rules</span><span class="path">AGENTS.md, CLAUDE.md, Cursor rules</span></p>
+            <p class="note">Keep the tenant filter on every audit query.</p>
+          </li>
+        </ul>
+      </figure>
+    </article>
+
+    <article id="preferences" class="row row--preferences" aria-labelledby="preferences-title">
+      <div class="copy">
+        <h2 id="preferences-title">Team preferences</h2>
+        <p class="status">In development</p>
+        <p class="body">
+          Reply to a review comment to explain how your team works. Heimdall turns that feedback
+          into a rule and applies it to future pull requests.
+        </p>
+      </div>
+      <figure class="panel" aria-label="Review thread where a maintainer reply becomes a rule applied on the next pull request">
+        <ol class="stages">
+          <li class="stage">
+            <div class="comment">
+              <img class="avatar" src={mark} alt="" width="22" height="22" loading="lazy" />
+              <div>
+                <p class="byline"><span class="name">Heimdall</span><span class="meta">db/audit.sql</span></p>
+                <p class="msg">Order audit events by timestamp.</p>
+              </div>
+            </div>
+          </li>
+          <li class="stage">
+            <div class="reply">
+              <p class="meta">Maintainer reply</p>
+              <p class="msg">Two events can share a timestamp. We always use <code>id</code> as the tiebreaker.</p>
+            </div>
+          </li>
+          <li class="stage">
+            <div class="rule">
+              <p class="label">Learned rule</p>
+              <p class="msg">For audit queries in <code>db/</code>, break timestamp ties with <code>id DESC</code>.</p>
+            </div>
+            <div class="next">
+              <p class="label">Next PR</p>
+              <p class="msg">
+                Heimdall adds: “Add <code>id DESC</code> after <code>at DESC</code> so events with the
+                same timestamp keep their order.”
+              </p>
+            </div>
+          </li>
+        </ol>
+      </figure>
+    </article>
+  </div>
+</section>
+
+<style>
+  .features {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+    padding: clamp(56px, 8svh, 96px) 0;
+    background: var(--night);
+    color: var(--text);
+  }
+
+  .wrap {
+    display: grid;
+    gap: clamp(72px, 11svh, 128px);
+    background:
+      radial-gradient(42% 36% at 78% 16%, rgba(82, 102, 235, 0.11), transparent 68%),
+      radial-gradient(42% 36% at 22% 84%, rgba(82, 102, 235, 0.09), transparent 68%);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 40px;
+    align-items: start;
+    scroll-margin-top: 64px;
+  }
+
+  .copy { min-width: 0; }
+  .row--preferences .copy { grid-column: 2; grid-row: 1; }
+  .row--preferences .panel { grid-column: 1; grid-row: 1; }
+
+  h2 {
+    margin: 0;
+    font-size: clamp(36px, 3vw + 13px, 56px);
+    font-weight: 340;
+    line-height: 1.08;
+    letter-spacing: -0.022em;
+    color: var(--text);
+    text-wrap: balance;
+  }
+
+  .status {
+    margin-top: 0.9rem;
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #9898a9;
+  }
+
+  .body {
+    margin-top: 1.1rem;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--fog);
+    text-wrap: pretty;
+  }
+
+  .panel {
+    min-width: 0;
+    margin: 0;
+    padding: clamp(18px, 2.4vw, 28px);
+    text-align: left;
+    border: 1px solid rgba(156, 180, 232, 0.16);
+    border-radius: 16px;
+    background:
+      radial-gradient(90% 70% at 10% 0%, rgba(82, 102, 235, 0.12), transparent 65%),
+      var(--raised);
+    box-shadow:
+      inset 0 1px 0 rgba(237, 237, 243, 0.06),
+      0 30px 80px -34px rgba(0, 0, 0, 0.55);
+  }
+
+  .path, .meta, .kind, .label { font-family: var(--mono); }
+  .path { font-size: 0.78rem; line-height: 1.45; color: var(--text); overflow-wrap: anywhere; }
+  .meta { font-size: 0.68rem; line-height: 1.4; color: #9898a9; }
+  .kind, .label {
+    font-size: 0.64rem;
+    line-height: 1.4;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--periwinkle);
+  }
+
+  .note, .msg {
+    margin-top: 0.25rem;
+    font-size: 0.86rem;
+    line-height: 1.55;
+    color: var(--fog);
+    text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  .msg code { font-family: var(--mono); font-size: 0.86em; color: var(--periwinkle); overflow-wrap: anywhere; }
+
+  /* Adaptive context: a hub linked by fine lines to three sources */
+  .hub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.7rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid rgba(195, 195, 204, 0.12);
+  }
+
+  .hub .path { font-size: 0.88rem; font-weight: 500; }
+
+  .branches, .stages {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 28px;
+  }
+
+  .branches::before, .stages::before {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, rgba(156, 180, 232, 0.65), rgba(156, 180, 232, 0.12) 85%, transparent);
+  }
+
+  .branches li {
+    position: relative;
+    padding: 0.85rem 0;
+    border-top: 1px solid rgba(195, 195, 204, 0.1);
+  }
+
+  .branches li:first-child { border-top: 0; }
+  .branches li:last-child { padding-bottom: 0; }
+  .branch-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.35rem 0.6rem; margin: 0; }
+
+  .branches li::before {
+    content: '';
+    position: absolute;
+    left: -22px;
+    top: 1.36rem;
+    width: 22px;
+    height: 1px;
+    background: rgba(156, 180, 232, 0.5);
+  }
+
+  .branches li::after, .stage::before {
+    content: '';
+    position: absolute;
+    left: -25px;
+    top: 1.24rem;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--periwinkle);
+    box-shadow: 0 0 0 3px rgba(156, 180, 232, 0.16);
+  }
+
+  /* Team preferences: one thread, three stages */
+  .stage { position: relative; padding-bottom: 1.15rem; }
+  .stage:last-child { padding-bottom: 0; }
+  .stage::before { top: 0.32rem; }
+  .comment { display: flex; gap: 10px; }
+  .avatar { flex: none; width: 22px; height: 22px; border-radius: 50%; }
+  .comment > div { min-width: 0; }
+  .byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.55rem; margin: 0; }
+  .name { font-size: 0.82rem; font-weight: 560; line-height: 1.4; color: var(--text); }
+  .reply { padding-left: 0.8rem; border-left: 1px solid rgba(156, 180, 232, 0.38); }
+  .reply .meta { font-size: 0.64rem; letter-spacing: 0.07em; text-transform: uppercase; color: var(--periwinkle); }
+  .rule .msg { color: var(--text); }
+  .label { display: block; }
+  .next { margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid rgba(195, 195, 204, 0.1); }
+
+  @media (max-width: 940px) {
+    .row { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+    .copy { max-width: 34rem; }
+    .row--preferences .copy, .row--preferences .panel { grid-column: 1; grid-row: auto; }
+  }
+
+  @media (max-width: 600px) {
+    h2 { font-size: clamp(24px, 7.4vw, 36px); }
+  }
+</style>

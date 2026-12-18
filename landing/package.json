@@ -1,0 +1,16 @@
+{
+  "name": "heimdall-landing",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "check": "astro check",
+    "build": "astro build"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@types/node": "24.19.0",
+    "astro": "7.3.5",
+    "typescript": "6.0.3"
+  }
+}

@@ -1,0 +1,335 @@
+---
+// Configuration — one screen: three rule points on the left, the .heimdall.yaml panel on the right.
+import exampleYaml from '../../../../docs/example.heimdall.yaml?raw';
+
+const yaml = exampleYaml.trimEnd();
+
+type Seg = [cls: string, text: string];
+const lines: Seg[][] = yaml.split('\n').map((line) => {
+  if (/^\s*#/.test(line)) return [['c', line]];
+  const key = /^(\s*)([\w]+|'[^']+')(:)(.*)$/.exec(line);
+  if (key) return [['', key[1]], ['k', key[2]], ['p', ':'], ['v', key[4]]];
+  const item = /^(\s*)(-)(\s+.*)$/.exec(line);
+  if (item) return [['', item[1]], ['p', '-'], ['v', item[3]]];
+  return [['v', line]];
+});
+---
+
+<section id="configuration" style="--h:1" data-moment='letters-assemble' data-moment-opts='{"spread":0.4}'>
+  <div class="wrap">
+    <div class="glow" aria-hidden="true"></div>
+    <h2>Your review rules</h2>
+    <div class="split">
+      <div class="guide">
+        <div class="point">
+          <h3>Review instructions</h3>
+          <p>Heimdall follows the <span class="t">AGENTS.md</span> on your base branch, so a pull request can’t change the rules for its own review.</p>
+        </div>
+        <div class="point">
+          <h3>Files in scope</h3>
+          <p>Skip generated files with <span class="t">ignore</span>. Use <span class="t">path_instructions</span> to tell Heimdall what to check in specific folders.</p>
+        </div>
+        <div class="point">
+          <h3>Review limit</h3>
+          <p>Set <span class="t">max_findings</span> from 1 to 10 to limit inline comments. Heimdall flags the most important issues first and leaves approval to you.</p>
+        </div>
+      </div>
+      <figure class="yaml">
+        <div class="bar">
+          <p class="file">.heimdall.yaml</p>
+          <button class="copy" type="button" hidden><span class="copy__label">Copy config</span></button>
+        </div>
+        <pre class="code" tabindex="0"><code>{lines.map((segs, i) => (<>{i > 0 ? '\n' : ''}{segs.map(([cls, text]) => (cls ? <span class={cls}>{text}</span> : text))}</>))}</code></pre>
+        <figcaption class="status" role="status"></figcaption>
+      </figure>
+    </div>
+    <slot />
+  </div>
+</section>
+
+<script type="module" is:inline src="/moments/moments.js"></script>
+
+<script>
+  const section = document.getElementById('configuration');
+  const code = section?.querySelector('.code');
+  const button = section?.querySelector<HTMLButtonElement>('.copy');
+  const label = button?.querySelector('.copy__label');
+  const status = section?.querySelector('.status');
+
+  if (section && code && button && label && status) {
+    button.hidden = false;
+    let timer: number;
+
+    const flash = (state: string, text: string, message: string) => {
+      button!.classList.remove('is-ok', 'is-fail');
+      button!.classList.add(state);
+      label!.textContent = text;
+      status!.textContent = message;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        button!.classList.remove(state);
+        label!.textContent = 'Copy config';
+      }, 2400);
+    };
+
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code!.textContent ?? '');
+        flash('is-ok', 'Copied', 'Configuration copied to your clipboard.');
+      } catch {
+        const key = /mac/i.test(navigator.platform || navigator.userAgent) ? '⌘C' : 'Ctrl+C';
+        flash(
+          'is-fail',
+          'Select & copy',
+          `Clipboard is blocked here — select the code and press ${key}.`,
+        );
+      }
+    });
+  }
+</script>
+
+<style>
+  section {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+    padding: clamp(3rem, 8svh, 6rem) 0;
+    background: var(--night, #171721);
+    color: var(--text, #ededf3);
+  }
+
+  section :global(.wrap) {
+    position: relative;
+  }
+
+  .glow {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .glow::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 55%;
+    background: radial-gradient(55% 100% at 50% 0%, rgba(82, 102, 235, 0.13), transparent 70%);
+  }
+
+  .glow::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 45%;
+    background: radial-gradient(45% 90% at 85% 100%, rgba(156, 180, 232, 0.07), transparent 70%);
+  }
+
+  h2 {
+    margin: 0 0 clamp(1.75rem, 4svh, 3rem);
+    text-align: center;
+    font-size: clamp(2.25rem, 1.2rem + 3.2vw, 3.5rem);
+    font-weight: 340;
+    letter-spacing: -0.022em;
+    line-height: 1.08;
+    color: var(--text, #ededf3);
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 40px;
+    align-items: center;
+  }
+
+  .guide {
+    grid-column: 1 / 7;
+    min-width: 0;
+  }
+
+  .point {
+    padding: 1.15rem 0;
+    border-top: 1px solid rgba(195, 195, 204, 0.14);
+  }
+
+  .point:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .point h3 {
+    margin: 0 0 0.4rem;
+    font-size: 1rem;
+    font-weight: 520;
+    letter-spacing: -0.005em;
+    color: var(--text, #ededf3);
+  }
+
+  .point p {
+    margin: 0;
+    font-size: 0.94rem;
+    line-height: 1.6;
+    color: var(--fog, #c3c3cc);
+  }
+
+  .t {
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.88em;
+    color: var(--periwinkle, #9cb4e8);
+  }
+
+  .yaml {
+    position: relative;
+    grid-column: 7 / 13;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    margin: 0;
+    border: 1px solid rgba(156, 180, 232, 0.16);
+    border-radius: 16px;
+    background: var(--raised, #1e1e2a);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+  }
+
+  .yaml::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    z-index: 1;
+    background: linear-gradient(90deg, transparent, rgba(156, 180, 232, 0.45), rgba(82, 102, 235, 0.4), transparent);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.7rem 0.8rem 0.7rem 1.15rem;
+    border-bottom: 1px solid rgba(195, 195, 204, 0.09);
+  }
+
+  .file {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--fog, #c3c3cc);
+  }
+
+  .copy {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    height: 2.25rem;
+    padding: 0 0.9rem;
+    border: 1px solid rgba(156, 180, 232, 0.28);
+    border-radius: 999px;
+    background: rgba(23, 23, 33, 0.55);
+    color: var(--text, #ededf3);
+    font-size: 0.78rem;
+    font-weight: 480;
+    letter-spacing: 0.01em;
+    cursor: pointer;
+    transition: background 0.2s ease, border-color 0.2s ease;
+  }
+
+  .copy[hidden] {
+    display: none;
+  }
+
+  .copy:hover {
+    background: rgba(156, 180, 232, 0.18);
+    border-color: rgba(156, 180, 232, 0.4);
+  }
+
+  .copy:focus-visible,
+  .code:focus-visible {
+    outline: 2px solid var(--periwinkle, #9cb4e8);
+    outline-offset: 2px;
+  }
+
+  .copy.is-ok {
+    background: rgba(82, 102, 235, 0.32);
+    border-color: rgba(156, 180, 232, 0.55);
+  }
+
+  .copy.is-fail {
+    background: rgba(156, 180, 232, 0.05);
+    border-color: rgba(195, 195, 204, 0.3);
+  }
+
+  .code {
+    flex: 1;
+    margin: 0;
+    padding: 1.1rem 1.25rem 1.3rem;
+    overflow: auto;
+    font-family: var(--mono, ui-monospace, monospace);
+    font-size: 0.8rem;
+    font-weight: 400;
+    line-height: 1.7;
+    color: var(--text, #ededf3);
+  }
+
+  .code code {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .c {
+    color: #c9c9d2;
+  }
+
+  .k {
+    color: var(--periwinkle, #9cb4e8);
+  }
+
+  .p {
+    color: rgba(195, 195, 204, 0.66);
+  }
+
+  .v {
+    color: var(--text, #ededf3);
+  }
+
+  .status {
+    margin: 0;
+    padding: 0.6rem 1.15rem 0.8rem;
+    border-top: 1px solid rgba(195, 195, 204, 0.09);
+    font-size: 0.78rem;
+    line-height: 1.5;
+    color: var(--periwinkle, #9cb4e8);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  @media (max-width: 940px) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    .guide,
+    .yaml {
+      grid-column: 1;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .code {
+      font-size: 0.74rem;
+    }
+
+    .point p {
+      font-size: 0.9rem;
+    }
+  }
+</style>

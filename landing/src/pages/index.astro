@@ -1,0 +1,129 @@
+---
+// Heimdall landing — one full-bleed hero over Heather Lake, one review window,
+// one feature area with two rows and one configuration section. This page owns
+// the head, base styles and motion; ../components/heimdall/* bring their own
+// scoped styles and their own anchors.
+import '../styles/heimdall.css';
+import ReviewExample from '../components/heimdall/ReviewExample.astro';
+import ReviewIntelligence from '../components/heimdall/ReviewIntelligence.astro';
+import Configuration from '../components/heimdall/Configuration.astro';
+import heatherLake from '../../../assets/heather-lake.webp?url';
+import mark from '../../../assets/mark.svg?url';
+import interLatin from '../../../assets/inter-latin.woff2?url';
+import interLicense from '../../../assets/inter-LICENSE.txt?url';
+
+const site = Astro.site;
+const url = site ? new URL('/', site).href : null;
+const title = 'Heimdall: Code reviews for agent-first teams';
+const description =
+  'Heimdall runs in GitHub Actions and flags bugs on the lines that introduced them.';
+const image = site ? new URL(heatherLake, site).href : null;
+const repo = 'https://github.com/peterrauscher/heimdall';
+---
+
+<!doctype html>
+<html lang="en" data-type="software">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="page-type" content="software" />
+    <meta name="site-kind" content="software" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#171721" />
+    {url && <link rel="canonical" href={url} />}
+    <link rel="alternate" type="text/plain" title="Inter font license" href={interLicense} />
+    <link rel="icon" type="image/svg+xml" href={mark} />
+    <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={heatherLake} as="image" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Heimdall" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {url && <meta property="og:url" content={url} />}
+    {image && <meta property="og:image" content={image} />}
+    {image && <meta property="og:image:type" content="image/webp" />}
+    {image && <meta property="og:image:width" content="1536" />}
+    {image && <meta property="og:image:height" content="1024" />}
+    {image && <meta property="og:image:alt" content="Heather Lake, Washington — twin alpine peaks over still, foggy water." />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {image && <meta name="twitter:image" content={image} />}
+  </head>
+  <body id="top">
+    <header class="nav">
+      <div class="wrap nav__row">
+        <a class="skip" href="#main">Skip to content</a>
+        <a class="brand" href="#top">
+          <img class="brand__mark" src={mark} alt="" width="24" height="24" />
+          <span>Heimdall</span>
+        </a>
+        <nav class="nav__links" aria-label="Primary">
+          <a href="#review">Review example</a>
+          <a href="#context">Context</a>
+          <a href="#preferences">Preferences</a>
+          <a href="#configuration">Configuration</a>
+        </nav>
+        <a class="btn btn--secondary nav__cta" href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero" data-enter>
+        <img
+          class="hero__photo"
+          src={heatherLake}
+          alt=""
+          width="1536"
+          height="1024"
+          fetchpriority="high"
+        />
+        <div class="wrap hero__inner">
+          <div class="hero-text">
+            <h1 class="hero__title">Code reviews for <br /><span>agent-first teams</span></h1>
+            <p class="hero__support">
+              Heimdall runs in GitHub Actions and uses your AGENTS.md to review pull requests.
+            </p>
+            <div class="hero__actions">
+              <a class="btn btn--primary" href="#review">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2.75 4.25h10.5M2.75 8h7.5M2.75 11.75h5"></path>
+                </svg>
+                See a review
+              </a>
+              <a class="btn btn--secondary" href="#configuration">
+                <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                  <path d="M2.75 5h2.45M8.2 5h5.05M2.75 11h5.95M11.7 11h1.55"></path>
+                  <circle cx="6.7" cy="5" r="1.5"></circle>
+                  <circle cx="10.2" cy="11" r="1.5"></circle>
+                </svg>
+                View configuration
+              </a>
+            </div>
+          </div>
+          <div class="hero__review">
+            <ReviewExample />
+          </div>
+        </div>
+      </section>
+
+      <ReviewIntelligence />
+
+      <Configuration>
+        <footer class="foot">
+          <div class="foot__row">
+            <a class="brand" href="#top">
+              <img class="brand__mark" src={mark} alt="" width="22" height="22" />
+              <span>Heimdall</span>
+            </a>
+            <a class="foot__link" href={repo} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </footer>
+      </Configuration>
+    </main>
+  </body>
+</html>
