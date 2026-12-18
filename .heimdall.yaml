@@ -1,0 +1,30 @@
+# Set OPENCODE_API_KEY in Actions secrets. Changes here take effect on master.
+model: opencode-go/deepseek-v4.1-flash:low
+max_findings: 4 # 1–10 per PR revision
+
+# Bun globs, relative to the repository root. All matching instructions apply.
+ignore:
+  - '**/node_modules/**'
+  - '**/.astro/**'
+  - '**/.wrangler/**'
+  - '**/dist/**'
+  - '**/package-lock.json'
+  - '**/bun.lock'
+
+path_instructions:
+  'src/**': >-
+    Preserve the reviewer's trust boundaries: no PR head code, no GitHub write
+    or download tokens in the review step (only the model API key), and
+    code-chosen GitHub path, side and line. Check patch parsing, glob and config
+    validation, finding budget and comment escaping.
+  '.github/**': >-
+    Keep pull_request_target base-only. Never check out or execute PR head code
+    with the model key or a write token. Preserve duplicate protection, the
+    Heimdall commit status and pinned tool versions.
+  'docs/**': >-
+    Keep setup instructions consistent with the workflow: pinned trusted commit
+    SHA, no private uses: from public consumers, and HEIMDALL_READ_TOKEN limited
+    to the download step for private access only.
+  'landing/**': >-
+    Keep the landing page usable without JavaScript, preserve the documented
+    configuration and check desktop and mobile layouts.
