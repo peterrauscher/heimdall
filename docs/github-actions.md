@@ -20,9 +20,16 @@ approval.
 
 ## Consumer setup
 
-1. Copy [`.github/workflows/heimdall.yml`](../.github/workflows/heimdall.yml) to
+1. For a public repository, create an active Actions policy in Settings → Actions
+   → Policies before enabling the workflow. Include only the
+   `.github/workflows/heimdall.yml` path and add a restrict events rule that
+   allows `pull_request_target` ([GitHub's default public-repo policy](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)).
+   Keep the checkout on the trusted base branch and never execute fork head code,
+   because `pull_request_target` runs with repository secrets and a write token.
+   Test with a fresh ready PR, since startup failures cannot be retried.
+2. Copy [`.github/workflows/heimdall.yml`](../.github/workflows/heimdall.yml) to
    the consumer's `.github/workflows/heimdall.yml`.
-2. Insert this install step immediately after `actions/checkout`:
+3. Insert this install step immediately after `actions/checkout`:
 
 ```yaml
       - name: Install Heimdall
@@ -36,18 +43,18 @@ approval.
             -o "$RUNNER_TEMP/heimdall.ts"
 ```
 
-3. In the `Review with Heimdall` step, change the reviewer command:
+4. In the `Review with Heimdall` step, change the reviewer command:
 
 ```diff
 -          bun src/heimdall.ts < "$RUNNER_TEMP/patches.json" > "$RUNNER_TEMP/review.json"
 +          bun "$RUNNER_TEMP/heimdall.ts" < "$RUNNER_TEMP/patches.json" > "$RUNNER_TEMP/review.json"
 ```
 
-4. Add a `HEIMDALL_OPENCODE_API_KEY` Actions secret. All Heimdall user-defined
+5. Add a `HEIMDALL_OPENCODE_API_KEY` Actions secret. All Heimdall user-defined
    secrets must use the `HEIMDALL_` prefix; the workflow maps
    `secrets.HEIMDALL_OPENCODE_API_KEY` to the provider-required
    `OPENCODE_API_KEY` env var in the reviewer step.
-5. Put review instructions in the consumer base branch's `AGENTS.md` and rules in
+6. Put review instructions in the consumer base branch's `AGENTS.md` and rules in
    `.heimdall.yaml`. Link or copy from
    [`./example.heimdall.yaml`](./example.heimdall.yaml) or the self-review
    [`../.heimdall.yaml`](../.heimdall.yaml); see [`../AGENTS.md`](../AGENTS.md)
